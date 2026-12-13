@@ -1,0 +1,31 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sira, validation</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong>Validation des lieux</strong></header><main><div id="login"><input id="mail" type="email" placeholder="E-mail"><input id="pw" type="password" placeholder="Mot de passe"><button id="go">Se connecter</button></div><select id="view" hidden><option value="pending">En attente</option><option value="approved">Publiés</option><option value="rejected">Refusés</option></select><p id="msg"></p><div id="list"></div></main>
+<script src="config.js"></script><script>
+const $ = id => document.getElementById(id); let token;
+const call = async (path, method = 'GET', body) => {
+  const r = await fetch(SB_URL + path, { method, headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(token && { Authorization: 'Bearer ' + token }) }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw 0; return r.json();
+};
+async function refresh() {
+  const rows = await call('/rest/v1/places?status=eq.' + $('view').value + '&order=created_at.desc');
+  $('msg').textContent = rows.length ? rows.length + ' lieu(x)' : 'Aucun lieu dans cette liste.';
+  $('list').replaceChildren(...rows.map(p => {
+    const d = document.createElement('div'); d.className = 'item';
+    const n = document.createElement('input'); n.value = p.name;
+    const t = document.createElement('p'); t.textContent = `${p.type}. ${p.note || ''}`;
+    const a = document.createElement('a'); a.textContent = 'Vérifier sur la carte'; a.target = '_blank';
+    a.href = `https://www.openstreetmap.org/?mlat=${+p.lat}&mlon=${+p.lng}#map=18/${+p.lat}/${+p.lng}`;
+    d.append(n, t, a, document.createElement('br'));
+    for (const [label, status] of [['Publier', 'approved'], ['Retirer ou refuser', 'rejected']]) {
+      const b = document.createElement('button'); b.textContent = label;
+      b.onclick = async () => { try { const x = await call('/rest/v1/places?id=eq.' + p.id, 'PATCH', { status, name: n.value.trim() }); if (!x.length) throw 0; refresh(); } catch { $('msg').textContent = 'Action non enregistrée. Reconnectez-vous.'; } };
+      d.append(b, ' ');
+    }
+    return d;
+  }));
+}
+$('go').onclick = async () => {
+  try { token = (await call('/auth/v1/token?grant_type=password', 'POST', { email: $('mail').value, password: $('pw').value })).access_token; $('login').hidden = true; $('view').hidden = false; $('view').onchange = refresh; await refresh(); }
+  catch { $('msg').textContent = 'Connexion impossible. Vérifiez config.js, l’e-mail et le mot de passe.'; }
+};
+</script></body></html>

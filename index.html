@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sira, la carte du Mali</title>
+  <meta name="theme-color" content="#16324f">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="lib/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand" aria-label="Sira">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <strong>Sira</strong>
+      </div>
+      <button id="install" class="install-button" hidden>Installer</button>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="q" type="search" placeholder="Chercher un lieu" autocomplete="off">
+      </div>
+      <select id="cat" aria-label="Catégorie"></select>
+    </header>
+
+    <div id="results" aria-live="polite"></div>
+    <main id="map" aria-label="Carte du Mali"></main>
+
+    <div class="status-bar" id="info" role="status" aria-live="polite"></div>
+
+    <nav class="main-nav" aria-label="Actions principales">
+      <button id="sat"><span class="nav-icon" aria-hidden="true">◉</span><span>Satellite</span></button>
+      <button id="locate"><span class="nav-icon" aria-hidden="true">⌾</span><span>Ma position</span></button>
+      <button id="add" class="primary-action"><span class="nav-icon" aria-hidden="true">＋</span><span>Ajouter</span></button>
+      <button id="dl"><span class="nav-icon" aria-hidden="true">↓</span><span>Télécharger</span></button>
+    </nav>
+
+    <nav class="utility-nav" aria-label="Options">
+      <select id="voice" aria-label="Voix">
+        <option value="">Voix coupée</option>
+        <option value="fr">Voix en français</option>
+        <option value="bm">Voix en bambara</option>
+      </select>
+      <button id="imp">Importer une carte</button>
+      <input id="file" type="file" accept=".pmtiles,.json" hidden>
+    </nav>
+  </div>
+
+  <dialog id="form">
+    <div class="dialog-heading">
+      <div>
+        <span class="dialog-kicker">Nouvelle proposition</span>
+        <strong>Ajouter ce lieu</strong>
+      </div>
+      <button id="cancel" class="icon-button" type="button" aria-label="Fermer">×</button>
+    </div>
+    <label>Nom du lieu
+      <input id="name" maxlength="80" placeholder="Ex. Marché du mercredi">
+    </label>
+    <label>Catégorie
+      <select id="type"></select>
+    </label>
+    <label>Repère
+      <input id="note" maxlength="200" placeholder="Ex. Derrière la grande mosquée">
+    </label>
+    <button id="send" class="send-button">Envoyer pour validation</button>
+  </dialog>
+
+  <script src="lib/leaflet.js"></script>
+  <script src="lib/pmtiles.js"></script>
+  <script src="lib/protomaps-leaflet.js"></script>
+  <script src="config.js"></script>
+  <script src="route.js"></script>
+  <script src="shared.js"></script>
+  <script src="voice.js"></script>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>

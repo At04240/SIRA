@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sira, enregistrer le bambara</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong>Enregistrer la voix bambara</strong></header><main><p>Pour chaque phrase, dites son équivalent en bambara, écoutez, puis enregistrez le fichier.</p><div id="list"></div></main>
+<script src="voice.js"></script><script>
+for (const [key, text] of Object.entries(PHRASES)) {
+  const d = document.createElement('div'), b = document.createElement('button'), a = document.createElement('audio'), l = document.createElement('a');
+  d.className = 'item'; d.textContent = text + ' '; b.textContent = 'Démarrer'; a.controls = true; let rec;
+  b.onclick = async () => {
+    if (rec?.state === 'recording') return rec.stop();
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true }), parts = [];
+      rec = new MediaRecorder(s);
+      rec.ondataavailable = e => parts.push(e.data);
+      rec.onstop = () => { s.getTracks().forEach(t => t.stop()); b.textContent = 'Recommencer'; a.src = l.href = URL.createObjectURL(new Blob(parts, { type: rec.mimeType })); l.download = key + '.webm'; l.textContent = `Enregistrer ${key}.webm`; };
+      rec.start(); b.textContent = 'Arrêter';
+    } catch { b.textContent = 'Micro refusé. Réessayer'; }
+  };
+  d.append(b, a, l); document.getElementById('list').append(d);
+}
+</script></body></html>
